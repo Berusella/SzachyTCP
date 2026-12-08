@@ -8,20 +8,7 @@
 #include <arpa/inet.h>
 
 #include "BoardActions.h"
-//10 - white, 20-black
-//1 - pawn, 2 - rook, 3- knight, 4 - bishop, 5 - queen, 6 - king
-//16 - white king
-
-struct Game{
-    struct Game *previous;
-
-    int player1;
-    int player2;
-    //rows, colums
-    int board[8][8];
-
-    struct Game *next;
-};
+#include "BoardData.h"
 
 int main(int argc, char *argv[])
 {
