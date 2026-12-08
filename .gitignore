@@ -1,0 +1,12 @@
+architecture/
+diagrams/
+
+*.o
+server
+client
+/build/
+
+.vscode/
+.idea/
+*.swp
+.DS_Store
