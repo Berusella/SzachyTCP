@@ -1,22 +1,6 @@
+#include <stdio.h>
+
 #include "BoardData.h"
-
-int validate(struct Game* currentGame, struct Move* nextMove, int player){
-    int (*currentBoard)[8]= (currentGame->board); 
-    int playerCheck = (nextMove->piece) - player;
-    if (playerCheck > 10 || playerCheck < 0)
-    {
-        return 1;
-    }
-    int kingI,kingJ;
-    if (GetPlayerKing(currentBoard, player, kingI,kingJ) == 1)
-    {
-        return 2;
-    }
-    
-
-
-    
-}
 
 int GetPlayerKing(int board[8][8], int player, int i, int j){
     int king = player + 6;
@@ -28,32 +12,200 @@ int GetPlayerKing(int board[8][8], int player, int i, int j){
                 return 0;
         }   
     }
-    return 1;
+    return -2;
 }
 
-int ValidatePawn(struct Game* currentGame, struct Move* nextMove, int player){
-    int moveLength = nextMove->toNumber - nextMove->fromNumber > 0;
-    if(moveLength < 0 || moveLength > 2)
+// 1 enemy, 0 - own piece
+int IsEnemyPlayer(int attackedPiece, int enemy){
+    int outcome = attackedPiece - enemy;
+    if (outcome > 0 && outcome < 10)
     {
         return 1;
     }
-    if(moveLength == 2 && ((nextMove->fromNumber != 1 || nextMove->fromNumber != 6)|| nextMove->fromLetter != nextMove->toLetter)){
-        return 1;
+    return 0;
+}
+
+// 0 - valid, -1 - invalid promotion
+int ValidatePawnPromotion(struct Move* nextMove, int player){
+    int promotionRank = (player == 10) ? 7 : 0;
+    if (nextMove->piece == nextMove->toPiece)
+    {
+        return 0;
     }
+    if (nextMove->toNumber != promotionRank ||
+        nextMove->toPiece == player+6)
+    {
+        return -1;
+    }
+    
+    return 0;
+    
+}
+
+// 0 - valid, 1 - en passant, -1 - invalid
+int ValidatePawnMove(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
+    int direction = (player == 10) ? 1 : -1;
+    int startRow  = (player == 10) ? 1 : 6;
+    int moveLength = (nextMove->toNumber - nextMove->fromNumber) * direction;
     int letterMove = nextMove->toLetter - nextMove->fromLetter;
-    if(letterMove >1 || letterMove < -1)
-    {
-        return 1;
-    }
+    int target = currentGame->board[nextMove->toNumber][nextMove->toLetter];
     if (letterMove == 0)
     {
-        for (int i = nextMove->fromNumber+1; i <= nextMove->toNumber; i++)
+        if (moveLength == 1 && target == 0)
         {
-            if (currentGame->board[i][nextMove->fromLetter] != 0)
-            {
-                return 1;
+            return 0;
+        }
+        if (moveLength == 2 && nextMove->fromNumber == startRow
+            && currentGame->board[nextMove->fromNumber + direction][nextMove->fromLetter] == 0
+            && target == 0)
+        {
+            return 0;
+        }
+        return -1;
+    }
+
+    if ((letterMove == 1 || letterMove == -1) && moveLength == 1)
+    {
+        if (IsEnemyPlayer(target, enemy))
+        {
+            return 0;
+        }
+
+        struct Move* last = currentGame->lastMove;
+        if (target == 0 && last != NULL
+            && last->piece == enemy + 1
+            && (last->toNumber - last->fromNumber == 2 || last->toNumber - last->fromNumber == -2)
+            && last->toLetter == nextMove->toLetter
+            && last->toNumber == nextMove->fromNumber)
+        {
+            return 1;
+        }
+    }
+    return -1;
+}
+
+int ValidatePawn(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
+    return (ValidatePawnPromotion(nextMove, player) == -1) ? -1 : ValidatePawnMove(currentGame, nextMove, player, enemy);
+}
+
+int ValidateRook(struct Game* currentGame, struct Move* nextMove){
+    int letterMove = nextMove->fromLetter - nextMove->toLetter;
+    int numberMove = nextMove->fromNumber - nextMove->toNumber;
+    if (letterMove != 0 && numberMove != 0)
+    {
+        return -1;
+    }
+    int move;
+    int direction;
+    int downleft;
+    if (letterMove != 0)
+    {
+        move = letterMove;
+        direction = 1;
+    }
+    else {
+        move = numberMove;
+        direction = 0;
+    }
+    if (move < 0){
+        move = -1*move;
+        downleft = 1;
+    }
+    for (int i = 0; i < move -1; i++)
+    {
+        int k = (downleft == 1) ? -1 * i : i;
+        if(direction){
+            if (currentGame->board[nextMove->fromNumber][nextMove->fromLetter + k] != 0){
+                return -1;
             }
         }
-        
+        else
+        {
+            if (currentGame->board[nextMove->fromNumber+ k][nextMove->fromLetter] != 0){
+                return -1;
+            }
+        }
     }
 }
+
+int ValidateBishop(struct Game* currentGame, struct Move* nextMove){
+    int letterMove = nextMove->fromLetter - nextMove->toLetter;
+    int numberMove = nextMove->fromNumber - nextMove->toNumber;
+    int lmove;
+    int nmove;
+    int ldir = 1;
+    int ndir = 1;
+    if (letterMove < 0)
+    {
+        lmove = -1* letterMove;
+        ldir = -1;
+    }
+    if (numberMove < 0){
+        nmove = -1 * numberMove;
+        ndir = -1;
+    }
+    if (nmove != lmove){
+        return -1;
+    }
+    for (int i = 0; i < nmove -1; i++)
+    {
+        if (currentGame->board[nextMove->fromNumber + (i*ndir)][nextMove->fromLetter + (i*ldir)] != 0){
+            return -1;
+        }
+    }
+    return 0;
+
+}
+
+int ValidateQueen(struct Game* currentGame, struct Move* nextMove){
+    return (ValidateBishop(currentGame, nextMove) == 0 || ValidateRook(currentGame,nextMove) == 0) ? 0 : -1;
+    
+}
+
+int ValidateKingMove(struct Game* currentGame, struct Move* nextMove){
+    int letterMove = nextMove->fromLetter - nextMove->toLetter;
+    int numberMove = nextMove->fromNumber - nextMove->toNumber;
+    int lmove;
+    int nmove;
+    if (letterMove < 0)
+    {
+        lmove = -1* letterMove;
+    }
+    if (numberMove < 0){
+        nmove = -1 * numberMove;
+    }
+    if (lmove > 1 || nmove >1)
+    {
+        return -1;
+    }
+    return 0;
+}
+
+
+int ValidateTarget(struct Game* currentGame, struct Move* nextMove, int enemy){
+    return IsEnemyPlayer(currentGame->board[nextMove->toNumber][nextMove->toLetter], enemy);
+}
+
+
+int ValidateBoundires(struct Move* nextMove){
+    if ((nextMove->toNumber > 7 || nextMove ->toNumber < 0) || (nextMove->toLetter > 7 || nextMove -> toLetter < 0))
+    {
+        return -1;
+    }
+    return 0;
+    
+}
+int Validate(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
+    int (*currentBoard)[8]= (currentGame->board); 
+    int playerCheck = (nextMove->piece) - player;
+    if (playerCheck > 10 || playerCheck < 0)
+    {
+        return -1;
+    }
+    int kingI,kingJ;
+    if (GetPlayerKing(currentBoard, player, kingI,kingJ) == -1)
+    {
+        return -2;
+    }
+    
+} 
