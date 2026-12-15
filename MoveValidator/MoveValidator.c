@@ -181,7 +181,7 @@ int ValidateKingMove(struct Game* currentGame, struct Move* nextMove){
     return 0;
 }
 
-int ValidateNoMove(struct Game* currentGame, struct Move* nextMove){
+int ValidateNoMove(struct Move* nextMove){
     return (nextMove->fromLetter == nextMove->toLetter && nextMove-> fromNumber == nextMove->toNumber) ? -1 : 0;
 }
 
