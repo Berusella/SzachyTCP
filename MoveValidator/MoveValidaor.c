@@ -181,6 +181,10 @@ int ValidateKingMove(struct Game* currentGame, struct Move* nextMove){
     return 0;
 }
 
+int ValidateNoMove(struct Game* currentGame, struct Move* nextMove){
+    return (nextMove->fromLetter == nextMove->toLetter && nextMove-> fromNumber == nextMove->toNumber) ? -1 : 0;
+}
+
 
 int ValidateTarget(struct Game* currentGame, struct Move* nextMove, int enemy){
     return IsEnemyPlayer(currentGame->board[nextMove->toNumber][nextMove->toLetter], enemy);
