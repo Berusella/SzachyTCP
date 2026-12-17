@@ -12,6 +12,7 @@ struct Game{
     int bCheck, wCheck;
     int wKingMoved, wRookAMoved, wRookHMoved;
     int bKingMoved, bRookAMoved, bRookHMoved;
+    
     struct Move *firstMove, *lastMove;
     struct Game *next;
 };

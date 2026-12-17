@@ -2,6 +2,8 @@
 
 #include "BoardData.h"
 
+int IsSquareAttacked(struct Game* game, int number, int letter, int attacker, int defender);
+
 int GetPlayerKing(int board[8][8], int player, int *i, int *j){
     int king = player + 6;
     for (int row = 0; row < 8; row++)
@@ -224,8 +226,8 @@ int ValidateNoMove(struct Move* nextMove){
 }
 
 
-int ValidateTarget(struct Game* currentGame, struct Move* nextMove, int enemy){
-    return (IsEnemyPlayer(currentGame->board[nextMove->toNumber][nextMove->toLetter], enemy)) ? -1 : 0;
+int ValidateTarget(struct Game* currentGame, struct Move* nextMove, int player){
+    return (IsEnemyPlayer(currentGame->board[nextMove->toNumber][nextMove->toLetter], player)) ? -1 : 0;
 }
 
 
@@ -294,6 +296,15 @@ int IsSquareAttacked(struct Game* game, int number, int letter, int attacker, in
         }
     }
     return 0;
+}
+
+int ValidateKingSafety(struct Game* stagedGame, int player, int enemy){
+    int kingI, kingJ;
+    if (GetPlayerKing(stagedGame->board, player, &kingI, &kingJ) != 0)
+    {
+        return -2;
+    }
+    return IsSquareAttacked(stagedGame, kingI, kingJ, enemy, player) ? -1 : 0;
 }
 
 
