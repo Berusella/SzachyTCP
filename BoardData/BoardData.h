@@ -10,6 +10,8 @@ struct Game{
     int board[8][8];
 
     int bCheck, wCheck;
+    int wKingMoved, wRookAMoved, wRookHMoved;
+    int bKingMoved, bRookAMoved, bRookHMoved;
     struct Move *firstMove, *lastMove;
     struct Game *next;
 };
