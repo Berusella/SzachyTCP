@@ -217,6 +217,32 @@ int ValidatePieceMove(struct Game* game, struct Move* move, int player, int enem
     return -1;
 }
 
+int IsSquareAttacked(struct Game* game, int number, int letter, int attacker, int defender){
+    for (int row = 0; row < 8; row++)
+    {
+        for (int col = 0; col < 8; col++)
+        {
+            int piece = game->board[row][col];
+            if (!IsEnemyPlayer(piece, attacker))
+            {
+                continue;
+            }
+            struct Move attack = {0};
+            attack.fromLetter = col;
+            attack.fromNumber = row;
+            attack.piece = piece;
+            attack.toLetter = letter;
+            attack.toNumber = number;
+            attack.toPiece = piece;
+            if (ValidatePieceMove(game, &attack, attacker, defender) != -1)
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 
 int Validate(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
     int (*currentBoard)[8]= (currentGame->board); 
