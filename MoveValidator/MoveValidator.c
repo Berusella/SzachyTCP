@@ -65,7 +65,7 @@ int ValidateBoundires(struct Move* nextMove){
 int ValidatePieceMove(struct Game* game, struct Move* move, int player, int enemy){
     switch (move->piece - player)
     {
-        case 1: return ValidatePawn(game, move, player, enemy);
+        case 1: return ValidatePawnMove(game, move, player, enemy);
         case 2: return ValidateRook(game, move);
         case 3: return ValidateKnight(move);
         case 4: return ValidateBishop(game, move);
@@ -112,23 +112,49 @@ int ValidateKingSafety(struct Game* stagedGame, int player, int enemy){
 
 
 int Validate(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
-    int (*currentBoard)[8]= (currentGame->board); 
-    int playerCheck = (nextMove->piece) - player;
-    if (playerCheck < 1 || playerCheck > 6)
+    if (ValidateBoundires(nextMove) != 0)
     {
         return -1;
     }
-    if (currentBoard[nextMove->fromNumber][nextMove->fromLetter] != nextMove->piece)
+    int pieceType = nextMove->piece - player;
+    if (pieceType < 1 || pieceType > 6)
     {
         return -1;
     }
-    int kingI,kingJ;
-    if (GetPlayerKing(currentBoard, player, &kingI,&kingJ) == -2)
+    if (currentGame->board[nextMove->fromNumber][nextMove->fromLetter] != nextMove->piece)
     {
-        return -2;
+        return -1;
     }
-
-    
-
-    return 0;
-} 
+    if (ValidateNoMove(nextMove) != 0 || ValidateTarget(currentGame, nextMove, player) != 0)
+    {
+        return -1;
+    }
+    if (pieceType == 1)
+    {
+        if (ValidatePawnPromotion(nextMove, player) != 0)
+        {
+            return -1;
+        }
+    }
+    else if (nextMove->toPiece != nextMove->piece)
+    {
+        return -1;
+    }
+    int moveType = ValidatePieceMove(currentGame, nextMove, player, enemy);
+    if (moveType == -1 && pieceType == 6)
+    {
+        moveType = ValidateCastling(currentGame, nextMove, player, enemy);
+    }
+    if (moveType < 0)
+    {
+        return -1;
+    }
+    struct Game stagedGame = *currentGame;
+    applyMove(stagedGame.board, nextMove, moveType);
+    int kingSafety = ValidateKingSafety(&stagedGame, player, enemy);
+    if (kingSafety != 0)
+    {
+        return kingSafety;
+    }
+    return moveType;
+}
