@@ -204,6 +204,19 @@ int ValidateKnight(struct Move* nextMove){
     return -1;
 }
 
+int ValidatePieceMove(struct Game* game, struct Move* move, int player, int enemy){
+    switch (move->piece - player)
+    {
+        case 1: return ValidatePawnMove(game, move, player, enemy);
+        case 2: return ValidateRook(game, move);
+        case 3: return ValidateKnight(move);
+        case 4: return ValidateBishop(game, move);
+        case 5: return ValidateQueen(game, move);
+        case 6: return ValidateKingMove(move);
+    }
+    return -1;
+}
+
 
 int Validate(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
     int (*currentBoard)[8]= (currentGame->board); 
