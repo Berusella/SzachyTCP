@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "BoardData.h"
+#include "BoardActions.h"
 #include "MoveValidator.h"
 #include "PieceValidators.h"
 
@@ -41,19 +42,30 @@ int ValidateTarget(struct Game* currentGame, struct Move* nextMove, int player){
 }
 
 
-int ValidateBoundires(struct Move* nextMove){
+int ValidateFromBoundries(struct Move* nextMove){
+    if ((nextMove->fromNumber > 7 || nextMove ->fromNumber < 0) || (nextMove->fromLetter > 7 || nextMove -> fromLetter < 0))
+    {
+        return -1;
+    }
+    return 0;
+}
+
+int ValidateToBoundries(struct Move* nextMove){
     if ((nextMove->toNumber > 7 || nextMove ->toNumber < 0) || (nextMove->toLetter > 7 || nextMove -> toLetter < 0))
     {
         return -1;
     }
     return 0;
-    
+}
+
+int ValidateBoundires(struct Move* nextMove){
+    return (ValidateToBoundries(nextMove) == 0 && ValidateFromBoundries(nextMove) == 0) ? 0 : -1;     
 }
 
 int ValidatePieceMove(struct Game* game, struct Move* move, int player, int enemy){
     switch (move->piece - player)
     {
-        case 1: return ValidatePawnMove(game, move, player, enemy);
+        case 1: return ValidatePawn(game, move, player, enemy);
         case 2: return ValidateRook(game, move);
         case 3: return ValidateKnight(move);
         case 4: return ValidateBishop(game, move);
