@@ -147,7 +147,7 @@ int ValidateQueen(struct Game* currentGame, struct Move* nextMove){
     
 }
 
-int ValidateKingMove(struct Game* currentGame, struct Move* nextMove){
+int ValidateKingMove(struct Move* nextMove){
     int letterMove = nextMove->fromLetter - nextMove->toLetter;
     int numberMove = nextMove->fromNumber - nextMove->toNumber;
     int lmove = letterMove;
@@ -172,7 +172,7 @@ int ValidateNoMove(struct Move* nextMove){
 
 
 int ValidateTarget(struct Game* currentGame, struct Move* nextMove, int enemy){
-    return IsEnemyPlayer(currentGame->board[nextMove->toNumber][nextMove->toLetter], enemy);
+    return (IsEnemyPlayer(currentGame->board[nextMove->toNumber][nextMove->toLetter], enemy)) ? -1 : 0;
 }
 
 
@@ -184,6 +184,27 @@ int ValidateBoundires(struct Move* nextMove){
     return 0;
     
 }
+
+int ValidateKnight(struct Move* nextMove){
+    int letterMove = nextMove->fromLetter - nextMove->toLetter;
+    int numberMove = nextMove->fromNumber - nextMove->toNumber;
+    int lmove = letterMove;
+    int nmove = numberMove;
+    if (letterMove < 0)
+    {
+        lmove = -1* letterMove;
+    }
+    if (numberMove < 0){
+        nmove = -1 * numberMove;
+    }
+    if ((lmove == 2 && nmove ==1) || (lmove ==1 && nmove == 2))
+    {
+        return 0;
+    }
+    return -1;
+}
+
+
 int Validate(struct Game* currentGame, struct Move* nextMove, int player, int enemy){
     int (*currentBoard)[8]= (currentGame->board); 
     int playerCheck = (nextMove->piece) - player;
