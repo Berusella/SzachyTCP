@@ -5,6 +5,8 @@
 #include "BoardActions.h"
 #include "BoardData.h"
 
+#include <string.h>
+
 void clearBoard(int board[8][8]){
     for (int i = 0; i < 8; i++)
     {
@@ -40,6 +42,33 @@ void setUpBoard(int board[8][8]){
     clearBoard(board);
     setUpPices(board, 10, 1, 0);
     setUpPices(board, 20, 6, 7);
+}
+
+void setUpChecks(struct Game* game){
+    game->bCheck = 0;
+    game->bKingMoved = 0;
+    game->bRookAMoved = 0;
+    game->bRookHMoved = 0;
+
+    game->wCheck = 0;
+    game->wKingMoved = 0;
+    game->wRookAMoved = 0;
+    game->wRookHMoved = 0;
+
+    game->currentTurnPlayer = 10;
+}
+
+struct Game* SetUpNewGame(){
+    struct Game* newgame;
+    memset(&newgame, 0, sizeof(newgame));
+    setUpBoard(newgame->board);
+    setUpChecks(newgame);
+    struct Move* newMoveList;
+    memset(&newMoveList, 0, sizeof(newMoveList));
+    newgame->firstMove = newMoveList;
+    newgame->lastMove = newMoveList;
+
+    return newgame;
 }
 
 void applyMove(int board[8][8], struct Move* move, int moveType){

@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
 int PlayerManager(fd_set all, fd_set players, int* white, int* black){
     for (;;)
     {
-        select(gameso)
+        select()
     }
     
 }

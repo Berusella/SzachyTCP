@@ -4,10 +4,13 @@
 struct Game{
     struct Game *previous;
 
+    //fds
     int player1;
     int player2;
     //rows, colums
     int board[8][8];
+
+    int currentTurnPlayer;
 
     int bCheck, wCheck;
     int wKingMoved, wRookAMoved, wRookHMoved;
