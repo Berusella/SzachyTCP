@@ -128,5 +128,7 @@ int Validate(struct Game* currentGame, struct Move* nextMove, int player, int en
         return -2;
     }
 
+    
+
     return 0;
 } 
